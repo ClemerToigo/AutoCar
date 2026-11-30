@@ -9,6 +9,8 @@ async function start() {
   await database.query('SELECT id, nome, preco, ativo, versao FROM servicos LIMIT 0');
   await database.query('SELECT id, cliente_id, veiculo_id, valor_total, status, versao FROM vendas LIMIT 0');
   await database.query('SELECT venda_id, servico_id, preco FROM venda_servicos LIMIT 0');
+  await database.query('SELECT id, nome, tipo, usuario_id, veiculo_id, versao FROM clientes LIMIT 0');
+  await database.query('SELECT id, veiculo_id, avaliador_id, valor_estimado, versao FROM avaliacoes LIMIT 0');
   const port = Number(process.env.PORT || 8080);
   const host = process.env.HOST || '127.0.0.1';
   const server = app.listen(port, host, () => console.log(`AutoCar disponível em http://${host}:${port}`));

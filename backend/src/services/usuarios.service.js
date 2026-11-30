@@ -4,7 +4,9 @@ const database = require('../config/database');//Permite trabalhar com a conexã
 const Usuario = require('../models/usuario.model');//Permite consultar e alterar a tabela de usuários.
 const Venda = require('../models/venda.model');
 const v = require('./validation');//Reúne funções que verificam os dados recebidos.
-const attributes = ['id', 'nome', 'login', 'cpf', 'telefone', 'tipo', 'ativo', 'versao', 'created_at', 'updated_at'];//determina quais colunas da tabela de usuários podem ser consultadas e alteradas. Evita que dados sensíveis, como a senha, sejam enviados para a tela.
+const attributes = ['id', 'nome', 'login', 'cpf', 'telefone', 'tipo', 'ativo', 'versao', 'created_at', 'updated_at'];
+//determina quais colunas da tabela de usuários podem ser consultadas e alteradas. Evita que dados sensíveis, como a senha, sejam enviados para a tela.
+
 function toPublic(row) { //escolhendo quais dados podem voltar para a tela
   const data = row.get({ plain: true });//transforma o objeto do banco em um objeto simples, sem métodos.
   return { id: data.id, nome: data.nome, email: data.login, cpf: data.cpf, telefone: data.telefone, tipo: data.tipo, ativo: data.ativo, versao: data.versao, created_at: data.created_at, updated_at: data.updated_at };
@@ -13,7 +15,6 @@ function validate(body, existing) {//verifica se os dados recebidos da tela est�
   //body - dados enviados pelo formulário, existing - dados do usuário que já existe no banco, caso seja uma atualização.
   v.object(body);//verifica se body é um objeto.
   const data = {
-    //v.text verifica se o valor é uma string, se não está vazio e se não ultrapassa o tamanho máximo.
     nome: v.text(body.nome, 'o nome completo', 255),
     login: v.text(body.email ?? body.login, 'o e-mail', 255).toLowerCase(),
     cpf: v.cpf(body.cpf), telefone: v.phone(body.telefone),
@@ -22,6 +23,7 @@ function validate(body, existing) {//verifica se os dados recebidos da tela est�
   };
   if (!/^[^\s@]+@[^\s@]+$/.test(data.login)) v.fail('Informe um e-mail válido.');//verifica se o e-mail tem o formato correto.
   if (!existing || (body.senha !== undefined && body.senha !== '')) data.senha = v.password(body.senha);
+  //verifica se a senha tem pelo menos 8 caracteres e no máximo 72 bytes, caso seja uma criação de usuário ou uma atualização de senha.
   return data;
 }
 async function list(query) {//lista os usuários cadastrados, com paginação e filtros de pesquisa.
@@ -35,11 +37,13 @@ async function list(query) {//lista os usuários cadastrados, com paginação e 
   if (query.status) where.ativo = v.option(query.status, ['ATIVO', 'INATIVO'], 'um status') === 'ATIVO';
   //verifica se o status do usuário é ATIVO ou INATIVO, e adiciona a condição de pesquisa.
   const { rows, count } = await Usuario.findAndCountAll({ where, attributes, order: [['nome', 'ASC'], ['id', 'ASC']], limit: pagination.limit, offset: (pagination.page - 1) * pagination.limit });
+  //busca os usuários no banco de dados, com as condições de pesquisa, ordenando pelo nome e pelo ID em ordem crescente, e aplicando a paginação.
   return v.result(rows.map(toPublic), count, pagination);
   //retorna os dados dos usuários, o total de usuários encontrados e as informações de paginação.
 }
 async function get(rawId) {//busca um usuário pelo ID, e retorna os dados públicos.
-  const row = await Usuario.findByPk(v.integer(rawId, 'ID'), { attributes });//verifica se o ID é um número válido, e busca o usuário no banco de dados.
+  const row = await Usuario.findByPk(v.integer(rawId, 'ID'), { attributes });
+  //verifica se o ID é um número válido, e busca o usuário no banco de dados.
   if (!row) v.fail('Usuário não encontrado.', 404);//se o usuário não for encontrado, retorna um erro 404.
   return toPublic(row);
 }
@@ -72,16 +76,16 @@ async function update(rawId, body, actorId) { //atualiza os dados de um usuário
     return toPublic(row);
   });
 }
-async function remove(rawId, actorId) {
-  const id = v.integer(rawId, 'ID');
+async function remove(rawId, actorId) {//remove um usuário existente, após garantir que o usuário que está tentando remover o usuário é um administrador ativo e que não está tentando remover sua própria conta. 
+  const id = v.integer(rawId, 'ID');//verifica se o ID recebido é um número válido, e lança um erro caso não seja.
   if (id === actorId) v.fail('Você não pode excluir sua própria conta de administrador.', 409);
-  return change(actorId, async (transaction) => {
-    const row = await Usuario.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
-    if (!row) v.fail('Usuário não encontrado.', 404);
-    if (await Venda.count({ where: { cliente_id: id }, transaction })) {
+  return change(actorId, async (transaction) => {//inicia uma transação no banco de dados, que garante que todas as alterações sejam aplicadas ou nenhuma seja aplicada.
+    const row = await Usuario.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });//busca o usuário que será removido, e bloqueia a linha para evitar que outras transações alterem os mesmos dados ao mesmo tempo.
+    if (!row) v.fail('Usuário não encontrado.', 404);//verifica se o usuário existe, e lança um erro caso não exista.
+    if (await Venda.count({ where: { cliente_id: id }, transaction })) {//verifica se o usuário possui vendas vinculadas, e lança um erro caso possua.
       v.fail('Este usuário possui vendas vinculadas e não pode ser excluído. Desative a conta para impedir novos acessos e preservar o histórico.', 409);
     }
-    await row.destroy({ transaction });
+    await row.destroy({ transaction });//remove o usuário do banco de dados.
   });
 }
-module.exports = { list, get, create, update, remove };
+module.exports = { list, get, create, update, remove };//exporta as funções para serem utilizadas em outros arquivos, como o controller de usuários.

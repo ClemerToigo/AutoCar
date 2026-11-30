@@ -1,8 +1,9 @@
 
-import { request, getToken } from './auth.js';
+import { request } from './auth.js';
 
 const PAGE_SIZE = 12;
 const state = { page: 1, pages: 1, query: '' };
+let sequence = 0;
 
 const form = document.querySelector('#catalog-filters');
 const searchInput = document.querySelector('#vehicle-search');
@@ -29,11 +30,7 @@ function showAccessMessage(error) {
   access.hidden = false;
   status.textContent = '';
 
-  if (error.status === 401 || error.status === 403) {
-    accessMessage.textContent = 'O servidor atual restringe a consulta de veículos a contas de administrador. A listagem pública para visitantes ainda não está disponibilizada no backend deste projeto.';
-  } else {
-    accessMessage.textContent = error.message || 'Não foi possível consultar o estoque agora. Tente novamente mais tarde.';
-  }
+  accessMessage.textContent = error.message || 'Não foi possível consultar o estoque agora. Tente novamente mais tarde.';
 }
 
 function createVehicleCard(vehicle) {
@@ -92,16 +89,12 @@ function createVehicleCard(vehicle) {
 }
 
 async function loadVehicles() {
+  const number = ++sequence;
   access.hidden = true;
   empty.hidden = true;
   status.textContent = 'Carregando veículos...';
   count.textContent = '';
   grid.replaceChildren();
-
-  if (!getToken()) {
-    showAccessMessage({ status: 401 });
-    return;
-  }
 
   const params = new URLSearchParams({
     page: String(state.page),
@@ -111,7 +104,10 @@ async function loadVehicles() {
   if (state.query) params.set('q', state.query);
 
   try {
-    const result = await request(`/veiculos?${params.toString()}`, { base: '/api' });
+    const result = await request(`/veiculos?${params.toString()}`, { base: '/api/publico', authenticated: false });
+    if (number !== sequence) return;
+    state.pages = Math.max(1, Number(result.pages) || 1);
+    if (state.page > state.pages) { state.page = state.pages; return loadVehicles(); }
     const vehicles = Array.isArray(result.items) ? result.items : [];
 
     vehicles.forEach((vehicle) => grid.append(createVehicleCard(vehicle)));
@@ -125,7 +121,7 @@ async function loadVehicles() {
     previousButton.disabled = state.page <= 1;
     nextButton.disabled = state.page >= state.pages;
   } catch (error) {
-    showAccessMessage(error);
+    if (number === sequence) showAccessMessage(error);
   }
 }
 

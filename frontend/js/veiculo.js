@@ -1,5 +1,5 @@
 
-import { request, getToken } from './auth.js';
+import { request } from './auth.js';
 
 const params = new URLSearchParams(window.location.search);
 const vehicleId = params.get('id');
@@ -19,6 +19,7 @@ const money = (value) => Number(value).toLocaleString('pt-BR', {
 function showError(message) {
   status.textContent = '';
   detail.hidden = true;
+  document.querySelector('#interest-section').hidden = true;
   errorMessage.textContent = message;
   errorBox.hidden = false;
 }
@@ -101,6 +102,7 @@ function renderVehicle(vehicle) {
   );
 
   detail.hidden = false;
+  document.querySelector('#interest-section').hidden = false;
   status.textContent = '';
 }
 
@@ -110,26 +112,31 @@ async function loadVehicle() {
     return;
   }
 
-  if (!getToken()) {
-    showError('A consulta de detalhes exige autenticação no servidor atual. A visualização pública para visitantes ainda não está habilitada no backend deste projeto.');
-    return;
-  }
-
   try {
-    const vehicle = await request(`/veiculos/${encodeURIComponent(vehicleId)}`, { base: '/api' });
+    const vehicle = await request(`/veiculos/${encodeURIComponent(vehicleId)}`, { base: '/api/publico', authenticated: false });
     if (vehicle.status !== 'DISPONIVEL') {
       showError('Este veículo não está disponível no momento.');
       return;
     }
     renderVehicle(vehicle);
   } catch (error) {
-    if (error.status === 401 || error.status === 403) {
-      showError('O servidor atual restringe a consulta de veículos a contas de administrador. A visualização pública para visitantes ainda não está disponibilizada no backend deste projeto.');
-    } else {
-      showError(error.message || 'Não foi possível carregar os detalhes deste veículo.');
-    }
+    showError(error.message || 'Não foi possível carregar os detalhes deste veículo.');
   }
 }
 
 document.querySelector('#current-year').textContent = new Date().getFullYear();
+document.querySelector('#interest-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget; const submit = document.querySelector('#send-interest');
+  if (submit.disabled) return;
+  const feedback = document.querySelector('#interest-feedback'); feedback.hidden = true;
+  const body = Object.fromEntries(['nome', 'email', 'telefone', 'observacoes'].map((name) => [name, form.elements.namedItem(name).value]));
+  body.veiculo_id = vehicleId; body.aceite_privacidade = form.elements.namedItem('aceite_privacidade').checked;
+  const fieldset = document.querySelector('#interest-fields'); fieldset.disabled = true; submit.disabled = true; submit.textContent = 'Enviando…';
+  try {
+    const result = await request('/interesses', { method: 'POST', body, base: '/api/publico', authenticated: false });
+    feedback.className = 'message message-success'; feedback.textContent = result.message; form.reset();
+  } catch (error) { feedback.className = 'message message-error'; feedback.textContent = error.message; }
+  finally { feedback.hidden = false; fieldset.disabled = false; submit.disabled = false; submit.textContent = 'Enviar interesse'; }
+});
 loadVehicle();

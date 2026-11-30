@@ -45,9 +45,27 @@
         <p id="detail-price" class="detail-price"></p>
         <span class="detail-price-note">Preço informado no cadastro do veículo.</span>
         <div id="detail-specifications" class="detail-specifications"></div>
-        <a class="button button-primary detail-interest" href="/pages/login.html">Tenho interesse neste veículo</a>
-        <p class="detail-contact-note">Entre na sua conta para continuar o atendimento.</p>
+        <a class="button button-primary detail-interest" href="#interest-section">Tenho interesse neste veículo</a>
+        <p class="detail-contact-note">Deixe seus dados para receber um contato da equipe AutoCar.</p>
       </div>
+    </section>
+
+    <section class="interest-section" id="interest-section" aria-labelledby="interest-title" hidden>
+      <h2 id="interest-title">Tenho interesse</h2>
+      <p class="detail-contact-note">Informe como podemos falar com você sobre este veículo. Não é necessário criar uma conta.</p>
+      <p id="interest-feedback" class="message" role="status" aria-live="polite" hidden></p>
+      <form id="interest-form">
+        <fieldset id="interest-fields">
+          <div class="interest-fields">
+            <label>Nome completo<input name="nome" autocomplete="name" required maxlength="255"></label>
+            <label>E-mail<input name="email" type="email" autocomplete="email" required maxlength="255"></label>
+            <label>Telefone com DDD<input name="telefone" type="tel" autocomplete="tel" required maxlength="25"></label>
+            <label class="full-width">Mensagem (opcional)<textarea name="observacoes" maxlength="1000" rows="3"></textarea></label>
+          </div>
+          <label class="interest-consent"><input name="aceite_privacidade" type="checkbox" required><span>Autorizo a AutoCar a usar os dados informados para entrar em contato sobre este veículo.</span></label>
+        </fieldset>
+        <button class="button button-primary" id="send-interest" type="submit">Enviar interesse</button>
+      </form>
     </section>
 
     <div id="detail-error" class="store-notice" hidden>

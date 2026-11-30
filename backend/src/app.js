@@ -24,6 +24,9 @@ app.use('/api/marcas', require('./routes/marcas.routes'));
 app.use('/api/categorias', require('./routes/categorias.routes'));
 app.use('/api/servicos', require('./routes/servicos.routes'));
 app.use('/api/vendas', require('./routes/vendas.routes'));
+app.use('/api/clientes', require('./routes/clientes.routes'));
+app.use('/api/avaliacoes', require('./routes/avaliacoes.routes'));
+app.use('/api/publico', require('./routes/publico.routes'));
 app.get('/media/:filename', (req, res, next) => {
   if (!/^[a-f0-9-]{36}\.webp$/.test(req.params.filename)) return res.status(404).end();
   res.sendFile(req.params.filename, { root: require('./services/vehicle-photos').directory, maxAge: '1d', immutable: true }, (error) => { if (error) { if (error.status === 404) res.status(404).end(); else next(error); } });

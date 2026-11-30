@@ -5,8 +5,9 @@ const modules = [
   ['Usuários', 'users', '/pages/admin/usuarios.html'],
   ['Marcas', 'tag', '/pages/admin/marcas.html'], ['Categorias', 'list', '/pages/admin/categorias.html'],
   ['Serviços', 'wrench', '/pages/admin/servicos.html'], ['Vendas', 'dollar', '/pages/admin/vendas.html'],
-  ['Clientes/Leads', 'users', null, 'Etapa atribuída à Isadora. Este módulo ainda não está implementado.'],
-  ['Avaliação de Veículos', 'list', null, 'Etapa atribuída à Isadora. Este módulo ainda não está implementado.'],
+  ['Clientes/Leads', 'users', '/pages/admin/clientes.html'],
+  ['Avaliação de Veículos', 'list', '/pages/admin/avaliacoes.html'],
+  ['Catálogo público', 'car', '/pages/catalogo.html'],
 ];
 
 function icon(name) {
@@ -20,7 +21,7 @@ function item(label, symbol, href, message) {
   node.setAttribute('aria-label', label); node.title = label;
   if (href) {
     node.href = href;
-    const active = location.pathname === href || (label === 'Veículos' && location.pathname.endsWith('/veiculo-form.html')) || (label === 'Usuários' && location.pathname.endsWith('/usuario-form.html')) || (label === 'Marcas' && location.pathname.endsWith('/marca-form.html')) || (label === 'Categorias' && location.pathname.endsWith('/categoria-form.html')) || (label === 'Serviços' && location.pathname.endsWith('/servico-form.html')) || (label === 'Vendas' && location.pathname.endsWith('/venda-form.html'));
+    const active = location.pathname === href || (label === 'Veículos' && location.pathname.endsWith('/veiculo-form.html')) || (label === 'Usuários' && location.pathname.endsWith('/usuario-form.html')) || (label === 'Marcas' && location.pathname.endsWith('/marca-form.html')) || (label === 'Categorias' && location.pathname.endsWith('/categoria-form.html')) || (label === 'Serviços' && location.pathname.endsWith('/servico-form.html')) || (label === 'Vendas' && location.pathname.endsWith('/venda-form.html')) || (label === 'Clientes/Leads' && location.pathname.endsWith('/cliente-form.html')) || (label === 'Avaliação de Veículos' && location.pathname.endsWith('/avaliacao-form.html'));
     if (active) { node.classList.add('active'); node.setAttribute('aria-current', 'page'); }
   } else {
     node.type = 'button'; node.dataset.infoTitle = label;

@@ -46,6 +46,11 @@
 
       <p id="services-status" class="status-message" role="status" aria-live="polite">Carregando serviços...</p>
       <div id="services-grid" class="store-card-grid"></div>
+      <div class="store-pagination" id="services-pagination" hidden>
+        <button class="button button-secondary" id="previous-page" type="button">Anterior</button>
+        <span id="page-indicator" aria-live="polite"></span>
+        <button class="button button-secondary" id="next-page" type="button">Próxima</button>
+      </div>
 
       <div id="services-empty" class="store-empty" hidden>
         <h3>Nenhum serviço disponível</h3>

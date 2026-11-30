@@ -8,7 +8,7 @@ Este guia descreve o código atual do projeto em `/home/clemer/AutoCar`. Os dois
 
 Na implementação, foi utilizada a referência `desenvweb2026` para o padrão de autenticação com Express, Sequelize/PostgreSQL, bcrypt e JWT. Na cópia atual, essa pasta de referência não está presente; a aplicação funciona com os arquivos da própria raiz do AutoCar. O visual foi orientado pelo PDF em `/home/clemer/AutoCar/docs/wireframes/WireFrame_AutoCar.pdf`.
 
-A estrutura foi desenvolvida por etapas: preparação do servidor e banco, autenticação, telas do modelo visual, CRUDs de Usuários e Veículos, cadastro público, dashboard com dados reais e perfil/configurações. Depois foram integrados os CRUDs de Marcas, Categorias, Serviços e Vendas. Os dois módulos sob responsabilidade do Clemer continuam sendo Usuários e Veículos.
+A estrutura foi desenvolvida por etapas: preparação do servidor e banco, autenticação, telas do modelo visual, CRUDs de Usuários e Veículos, cadastro público, dashboard com dados reais e perfil/configurações. Depois foram integrados os CRUDs de Marcas, Categorias, Serviços e Vendas, e os módulos de Clientes/Leads e Avaliação de Veículos atribuídos à Isadora. Os dois módulos sob responsabilidade do Clemer continuam sendo Usuários e Veículos.
 
 ## 2. Como as três partes se conectam
 
@@ -271,6 +271,8 @@ A estrutura ativa é definida em [schema.sql](/home/clemer/AutoCar/database/sche
 | `servicos` | Nome, descrição, preço e situação dos serviços adicionais. |
 | `vendas` | Cliente, veículo, valores, pagamento e situação de cada venda. |
 | `venda_servicos` | Serviços de cada venda e os preços cobrados na época. |
+| `clientes` | Contatos comerciais, leads e vínculos opcionais com uma conta e um veículo. |
+| `avaliacoes` | Inspeções, avaliador responsável, condições e valor estimado dos veículos. |
 
 As tabelas principais têm um `id`, sua chave primária. A tabela associativa `venda_servicos` usa a combinação de `venda_id` e `servico_id` como chave primária. Na tabela `veiculos`, `marca_id` e `categoria_id` são chaves estrangeiras: apontam para registros existentes nas outras duas tabelas.
 
@@ -340,9 +342,9 @@ O perfil e as configurações usam [perfil.service.js](/home/clemer/AutoCar/back
 - `/home/clemer/AutoCar/.local/socket`: comunicação local utilizada pelo PostgreSQL.
 - `/home/clemer/AutoCar/.local/uploads`: fotos enviadas dos veículos.
 
-Na validação de 23/11/2026, passaram **88 testes**. Eles estão em `/home/clemer/AutoCar/tests`; os testes de integração usam schemas temporários no PostgreSQL, com remoção ao final. Testam operações, validações, duplicidade, permissões, fotos, sessões e concorrência, incluindo os novos módulos e a atualização do banco antigo sem perda de registros.
+Na validação de 30/11/2026, passaram **103 testes**. Eles estão em `/home/clemer/AutoCar/tests`; os testes de integração usam schemas temporários no PostgreSQL, com remoção ao final. Testam operações, validações, duplicidade, permissões, fotos, sessões e concorrência, incluindo os novos módulos, o catálogo público e a atualização do banco antigo sem perda de registros.
 
-Marcas, Categorias, Serviços e Vendas possuem CRUDs completos. Veja [cruds-marcas-categorias.md](/home/clemer/AutoCar/docs/cruds-marcas-categorias.md) e [cruds-vendas-servicos.md](/home/clemer/AutoCar/docs/cruds-vendas-servicos.md). Clientes/Leads e Avaliação de Veículos continuam como opções informativas do menu.
+Os oito CRUDs estão implementados. Veja [cruds-marcas-categorias.md](/home/clemer/AutoCar/docs/cruds-marcas-categorias.md), [cruds-vendas-servicos.md](/home/clemer/AutoCar/docs/cruds-vendas-servicos.md) e [cruds-isadora.md](/home/clemer/AutoCar/docs/cruds-isadora.md). O formulário Tenho interesse do catálogo cria um lead no CRM; esse contato não cria automaticamente uma conta de acesso. As avaliações registram o parecer sem mudar o preço ou o status do estoque.
 
 ## 14. Como abrir para apresentar
 
