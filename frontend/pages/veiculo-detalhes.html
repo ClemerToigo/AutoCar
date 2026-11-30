@@ -1,251 +1,66 @@
 
-const veiculos = [
-    {
-        id: 1,
-        marca: "Honda",
-        modelo: "Civic",
-        ano: 2022,
-        preco: 125000,
-        categoria: "Sedan",
-        quilometragem: "25.000 km",
-        combustivel: "Flex",
-        cambio: "Automático",
-        cor: "Preto",
-        imagem: "/assets/images/veiculos/civic-wireframe.webp",
-        descricao: "Veículo confortável, moderno e com excelente desempenho."
-    },
-    {
-        id: 2,
-        marca: "Toyota",
-        modelo: "Corolla",
-        ano: 2023,
-        preco: 145000,
-        categoria: "Sedan",
-        quilometragem: "18.000 km",
-        combustivel: "Flex",
-        cambio: "Automático",
-        cor: "Prata",
-        imagem: "/assets/images/veiculos/corolla-wireframe.webp",
-        descricao: "Veículo reconhecido pelo conforto, economia e confiabilidade."
-    },
-    {
-        id: 3,
-        marca: "Volkswagen",
-        modelo: "Polo",
-        ano: 2022,
-        preco: 85000,
-        categoria: "Hatch",
-        quilometragem: "30.000 km",
-        combustivel: "Flex",
-        cambio: "Manual",
-        cor: "Branco",
-        imagem: "/assets/images/veiculos/polo-wireframe.webp",
-        descricao: "Compacto, econômico e ideal para o dia a dia."
-    },
-    {
-        id: 4,
-        marca: "Ford",
-        modelo: "Ranger",
-        ano: 2023,
-        preco: 210000,
-        categoria: "Picape",
-        quilometragem: "15.000 km",
-        combustivel: "Diesel",
-        cambio: "Automático",
-        cor: "Cinza",
-        imagem: "/assets/images/veiculos/ranger-wireframe.webp",
-        descricao: "Picape robusta, confortável e preparada para diferentes terrenos."
-    }
-];
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="/js/theme.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1728">
+  <title>Detalhes do veículo | AutoCar</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/loja.css">
+  <link rel="stylesheet" href="/css/theme.css">
+  <script type="module" src="/js/veiculo.js"></script>
+</head>
+<body class="store-page">
+  <header class="store-header">
+    <a class="brand" href="/pages/catalogo.html" aria-label="AutoCar, catálogo">
+      <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="/assets/images/icones/sprite.svg#car"/></svg></span>
+      <span>AutoCar</span>
+    </a>
+    <nav class="store-nav" aria-label="Navegação principal">
+      <a href="/pages/catalogo.html">Veículos</a>
+      <a href="/pages/servicos.html">Serviços</a>
+      <a href="/pages/login.html">Minha conta</a>
+    </nav>
+    <a class="button button-primary" href="/pages/login.html">Entrar</a>
+  </header>
 
-const formatarPreco = valor =>
-    valor.toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    });
+  <main class="store-section store-details">
+    <a class="store-back-link" href="/pages/catalogo.html">← Voltar ao catálogo</a>
+    <p id="detail-status" class="status-message" role="status" aria-live="polite">Carregando informações do veículo...</p>
 
-const id = new URLSearchParams(window.location.search).get("id");
+    <section id="vehicle-detail" class="detail-layout" hidden>
+      <div class="detail-gallery">
+        <div class="detail-main-image">
+          <img id="detail-photo" src="/assets/images/veiculos/sem-foto.svg" alt="Foto do veículo">
+        </div>
+        <div id="detail-gallery" class="detail-thumbnails" aria-label="Galeria de fotos"></div>
+      </div>
 
-const veiculo = veiculos.find(item => item.id === Number(id));
+      <div class="detail-copy">
+        <span id="detail-category" class="store-eyebrow"></span>
+        <h1 id="detail-title"></h1>
+        <p id="detail-description" class="detail-description"></p>
+        <p id="detail-price" class="detail-price"></p>
+        <span class="detail-price-note">Preço informado no cadastro do veículo.</span>
+        <div id="detail-specifications" class="detail-specifications"></div>
+        <a class="button button-primary detail-interest" href="/pages/login.html">Tenho interesse neste veículo</a>
+        <p class="detail-contact-note">Entre na sua conta para continuar o atendimento.</p>
+      </div>
+    </section>
 
-document.body.innerHTML = `
-    <header class="cabecalho">
-        <a href="/pages/catalogo.html" class="logo">AutoCar</a>
+    <div id="detail-error" class="store-notice" hidden>
+      <h2>Não foi possível exibir este veículo</h2>
+      <p id="detail-error-message"></p>
+      <a class="button button-secondary" href="/pages/catalogo.html">Voltar ao catálogo</a>
+    </div>
+  </main>
 
-        <nav>
-            <a href="/pages/catalogo.html">Veículos</a>
-            <a href="/pages/servicos.html">Serviços</a>
-            <a href="/pages/login.html">Minha conta</a>
-        </nav>
-    </header>
-
-    <main class="detalhes">
-        <a href="/pages/catalogo.html" class="voltar">
-            ← Voltar ao catálogo
-        </a>
-
-        <div id="conteudo"></div>
-    </main>
-`;
-
-const estilo = document.createElement("style");
-
-estilo.textContent = `
-    body {
-        margin: 0;
-        font-family: Arial, sans-serif;
-        background: #f5f6f8;
-        color: #101828;
-    }
-
-    .cabecalho {
-        background: #0f1728;
-        color: white;
-        padding: 22px 7%;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .logo {
-        color: white;
-        font-size: 25px;
-        font-weight: bold;
-        text-decoration: none;
-    }
-
-    nav {
-        display: flex;
-        gap: 25px;
-    }
-
-    nav a {
-        color: white;
-        text-decoration: none;
-    }
-
-    .detalhes {
-        max-width: 1100px;
-        margin: 40px auto;
-        padding: 20px;
-    }
-
-    .voltar {
-        display: inline-block;
-        margin-bottom: 25px;
-        color: #ed0010;
-        text-decoration: none;
-        font-weight: bold;
-    }
-
-    .veiculo-detalhado {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 40px;
-        background: white;
-        padding: 30px;
-        border-radius: 12px;
-        box-shadow: 0 3px 12px #0001;
-    }
-
-    .veiculo-detalhado img {
-        width: 100%;
-        height: 350px;
-        object-fit: contain;
-        background: #eee;
-        border-radius: 8px;
-    }
-
-    .informacoes h1 {
-        font-size: 32px;
-        margin-top: 0;
-    }
-
-    .preco {
-        color: #ed0010;
-        font-size: 27px;
-        font-weight: bold;
-    }
-
-    .especificacoes {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 15px;
-        margin: 25px 0;
-    }
-
-    .especificacoes div {
-        padding: 12px;
-        background: #f5f6f8;
-        border-radius: 6px;
-    }
-
-    .botao {
-        display: inline-block;
-        padding: 13px 20px;
-        background: #ed0010;
-        color: white;
-        text-decoration: none;
-        border-radius: 6px;
-    }
-
-    @media(max-width: 700px) {
-        .veiculo-detalhado {
-            grid-template-columns: 1fr;
-        }
-
-        .cabecalho {
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        nav {
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-    }
-`;
-
-document.head.appendChild(estilo);
-
-const conteudo = document.getElementById("conteudo");
-
-if (veiculo) {
-    conteudo.innerHTML = `
-        <section class="veiculo-detalhado">
-            <div>
-                <img src="${veiculo.imagem}"
-                     alt="${veiculo.marca} ${veiculo.modelo}">
-            </div>
-
-            <div class="informacoes">
-                <h1>${veiculo.marca} ${veiculo.modelo}</h1>
-
-                <p class="preco">${formatarPreco(veiculo.preco)}</p>
-
-                <p>${veiculo.descricao}</p>
-
-                <div class="especificacoes">
-                    <div><strong>Ano:</strong> ${veiculo.ano}</div>
-                    <div><strong>Categoria:</strong> ${veiculo.categoria}</div>
-                    <div><strong>Quilometragem:</strong> ${veiculo.quilometragem}</div>
-                    <div><strong>Combustível:</strong> ${veiculo.combustivel}</div>
-                    <div><strong>Câmbio:</strong> ${veiculo.cambio}</div>
-                    <div><strong>Cor:</strong> ${veiculo.cor}</div>
-                </div>
-
-                <a href="/pages/login.html" class="botao">
-                    Tenho interesse
-                </a>
-            </div>
-        </section>
-    `;
-} else {
-    conteudo.innerHTML = `
-        <h2>Veículo não encontrado.</h2>
-        <p>Volte ao catálogo e escolha outro veículo.</p>
-        <a href="/pages/catalogo.html" class="botao">
-            Voltar ao catálogo
-        </a>
-    `;
-}
+  <footer class="store-footer">
+    <a class="brand" href="/pages/catalogo.html"><span class="brand-icon">A</span><span>AutoCar</span></a>
+    <p>Qualidade e confiança para encontrar seu próximo veículo.</p>
+    <span>© <span id="current-year"></span> AutoCar</span>
+  </footer>
+</body>
+</html>
