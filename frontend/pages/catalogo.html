@@ -1,256 +1,85 @@
 
-const veiculos = [
-    {
-        id: 1,
-        marca: "Honda",
-        modelo: "Civic",
-        ano: 2022,
-        preco: 125000,
-        categoria: "Sedan",
-        imagem: "/assets/images/veiculos/civic-wireframe.webp"
-    },
-    {
-        id: 2,
-        marca: "Toyota",
-        modelo: "Corolla",
-        ano: 2023,
-        preco: 145000,
-        categoria: "Sedan",
-        imagem: "/assets/images/veiculos/corolla-wireframe.webp"
-    },
-    {
-        id: 3,
-        marca: "Volkswagen",
-        modelo: "Polo",
-        ano: 2022,
-        preco: 85000,
-        categoria: "Hatch",
-        imagem: "/assets/images/veiculos/polo-wireframe.webp"
-    },
-    {
-        id: 4,
-        marca: "Ford",
-        modelo: "Ranger",
-        ano: 2023,
-        preco: 210000,
-        categoria: "Picape",
-        imagem: "/assets/images/veiculos/ranger-wireframe.webp"
-    }
-];
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script src="/js/theme.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1728">
+  <title>Veículos | AutoCar</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/loja.css">
+  <link rel="stylesheet" href="/css/theme.css">
+  <script type="module" src="/js/catalogo.js"></script>
+</head>
+<body class="store-page">
+  <header class="store-header">
+    <a class="brand" href="/pages/catalogo.html" aria-label="AutoCar, catálogo">
+      <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="/assets/images/icones/sprite.svg#car"/></svg></span>
+      <span>AutoCar</span>
+    </a>
+    <nav class="store-nav" aria-label="Navegação principal">
+      <a href="/pages/catalogo.html" aria-current="page">Veículos</a>
+      <a href="/pages/servicos.html">Serviços</a>
+      <a href="/pages/login.html">Minha conta</a>
+    </nav>
+    <a class="button button-primary" href="/pages/login.html">Entrar</a>
+  </header>
 
-const formatarPreco = valor =>
-    valor.toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    });
+  <main>
+    <section class="store-hero">
+      <div class="store-hero-content">
+        <span class="store-eyebrow">SEU PRÓXIMO CARRO COMEÇA AQUI</span>
+        <h1>Encontre o veículo<br>ideal para você.</h1>
+        <p>Explore as opções disponíveis na AutoCar e confira os detalhes de cada veículo.</p>
+        <a class="button button-primary" href="#catalogo">Explorar veículos</a>
+      </div>
+      <img class="store-hero-image" src="/assets/images/login/carro-wireframe.webp" alt="" aria-hidden="true">
+    </section>
 
-document.body.innerHTML = `
-    <header class="cabecalho">
-        <a href="/pages/catalogo.html" class="logo">AutoCar</a>
-        <nav>
-            <a href="/pages/catalogo.html">Veículos</a>
-            <a href="/pages/servicos.html">Serviços</a>
-            <a href="/pages/login.html">Minha conta</a>
-        </nav>
-    </header>
+    <section class="store-section" id="catalogo" aria-labelledby="catalog-title">
+      <div class="store-section-heading">
+        <div>
+          <span class="store-eyebrow">ESTOQUE AUTOCar</span>
+          <h2 id="catalog-title">Nosso catálogo</h2>
+          <p>Pesquise por marca ou modelo e veja as informações dos veículos.</p>
+        </div>
+        <span id="vehicle-count" class="store-count" aria-live="polite"></span>
+      </div>
 
-    <main>
-        <section class="banner">
-            <h1>Encontre seu próximo veículo</h1>
-            <p>Qualidade, confiança e as melhores opções para você.</p>
-        </section>
+      <form id="catalog-filters" class="store-filters">
+        <label class="sr-only" for="vehicle-search">Pesquisar veículo</label>
+        <input id="vehicle-search" name="q" type="search" maxlength="120" placeholder="Pesquisar marca ou modelo">
+        <button class="button button-primary" type="submit">Pesquisar</button>
+        <button class="button button-secondary" id="clear-search" type="button">Limpar</button>
+      </form>
 
-        <section class="catalogo">
-            <h2>Nosso catálogo</h2>
+      <p id="catalog-status" class="status-message" role="status" aria-live="polite">Carregando veículos...</p>
+      <div id="vehicle-grid" class="store-card-grid" aria-live="polite"></div>
 
-            <div class="filtros">
-                <input
-                    type="search"
-                    id="pesquisa"
-                    placeholder="Pesquisar marca ou modelo..."
-                >
+      <div id="catalog-empty" class="store-empty" hidden>
+        <h3>Nenhum veículo encontrado</h3>
+        <p>Tente alterar sua pesquisa ou limpar o filtro.</p>
+      </div>
 
-                <select id="categoria">
-                    <option value="">Todas as categorias</option>
-                    <option value="Sedan">Sedan</option>
-                    <option value="Hatch">Hatch</option>
-                    <option value="Picape">Picape</option>
-                </select>
-            </div>
+      <div id="catalog-access" class="store-notice" hidden>
+        <h3>Consulta ao estoque indisponível</h3>
+        <p id="catalog-access-message"></p>
+        <a class="button button-secondary" href="/pages/login.html">Acessar minha conta</a>
+      </div>
 
-            <div id="lista-veiculos" class="lista-veiculos"></div>
-            <p id="mensagem"></p>
-        </section>
-    </main>
-`;
+      <div class="store-pagination" id="catalog-pagination" hidden>
+        <button class="button button-secondary" id="previous-page" type="button">Anterior</button>
+        <span id="page-indicator" aria-live="polite"></span>
+        <button class="button button-secondary" id="next-page" type="button">Próxima</button>
+      </div>
+    </section>
+  </main>
 
-const estilo = document.createElement("style");
-
-estilo.textContent = `
-    body {
-        margin: 0;
-        font-family: Arial, sans-serif;
-        background: #f5f6f8;
-        color: #101828;
-    }
-
-    .cabecalho {
-        background: #0f1728;
-        color: white;
-        padding: 22px 7%;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .logo {
-        color: white;
-        font-size: 25px;
-        font-weight: bold;
-        text-decoration: none;
-    }
-
-    nav {
-        display: flex;
-        gap: 25px;
-    }
-
-    nav a {
-        color: white;
-        text-decoration: none;
-    }
-
-    .banner {
-        background: #15243d;
-        color: white;
-        padding: 65px 8%;
-        text-align: center;
-    }
-
-    .banner h1 {
-        font-size: 38px;
-    }
-
-    .catalogo {
-        padding: 45px 8%;
-    }
-
-    .filtros {
-        display: flex;
-        gap: 15px;
-        margin: 25px 0;
-    }
-
-    .filtros input,
-    .filtros select {
-        padding: 13px;
-        border: 1px solid #ddd;
-        border-radius: 6px;
-        flex: 1;
-    }
-
-    .lista-veiculos {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-        gap: 22px;
-    }
-
-    .card-veiculo {
-        background: white;
-        border-radius: 10px;
-        overflow: hidden;
-        box-shadow: 0 3px 12px #0001;
-    }
-
-    .card-veiculo img {
-        width: 100%;
-        height: 190px;
-        object-fit: contain;
-        background: #eee;
-    }
-
-    .card-conteudo {
-        padding: 18px;
-    }
-
-    .card-conteudo h3 {
-        margin-top: 0;
-    }
-
-    .preco {
-        color: #ed0010;
-        font-size: 20px;
-        font-weight: bold;
-    }
-
-    .botao {
-        display: inline-block;
-        background: #ed0010;
-        color: white;
-        padding: 11px 16px;
-        border-radius: 5px;
-        text-decoration: none;
-    }
-
-    @media(max-width: 600px) {
-        .cabecalho, .filtros {
-            flex-direction: column;
-        }
-
-        nav {
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-    }
-`;
-
-document.head.appendChild(estilo);
-
-const lista = document.getElementById("lista-veiculos");
-const pesquisa = document.getElementById("pesquisa");
-const categoria = document.getElementById("categoria");
-const mensagem = document.getElementById("mensagem");
-
-function exibirVeiculos() {
-    const termo = pesquisa.value.toLowerCase();
-    const tipo = categoria.value;
-
-    const filtrados = veiculos.filter(veiculo => {
-        const nome = `${veiculo.marca} ${veiculo.modelo}`.toLowerCase();
-
-        return nome.includes(termo) &&
-            (!tipo || veiculo.categoria === tipo);
-    });
-
-    lista.innerHTML = "";
-
-    mensagem.textContent = filtrados.length
-        ? ""
-        : "Nenhum veículo encontrado.";
-
-    filtrados.forEach(veiculo => {
-        const card = document.createElement("article");
-        card.className = "card-veiculo";
-
-        card.innerHTML = `
-            <img src="${veiculo.imagem}" alt="${veiculo.marca} ${veiculo.modelo}">
-            <div class="card-conteudo">
-                <h3>${veiculo.marca} ${veiculo.modelo}</h3>
-                <p>Ano: ${veiculo.ano}</p>
-                <p>Categoria: ${veiculo.categoria}</p>
-                <p class="preco">${formatarPreco(veiculo.preco)}</p>
-                <a class="botao"
-                   href="/pages/veiculo-detalhes.html?id=${veiculo.id}">
-                   Ver detalhes
-                </a>
-            </div>
-        `;
-
-        lista.appendChild(card);
-    });
-}
-
-pesquisa.addEventListener("input", exibirVeiculos);
-categoria.addEventListener("change", exibirVeiculos);
-
-exibirVeiculos();
+  <footer class="store-footer">
+    <a class="brand" href="/pages/catalogo.html"><span class="brand-icon">A</span><span>AutoCar</span></a>
+    <p>Qualidade e confiança para encontrar seu próximo veículo.</p>
+    <span>© <span id="current-year"></span> AutoCar</span>
+  </footer>
+</body>
+</html>
